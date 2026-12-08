@@ -13,6 +13,7 @@ This folder turns raw talking-head footage into captioned 9:16 shorts.
    - Too much cut, words clipped: add `--min-silence 0.7` or `--pad 0.15`.
    - Pauses left in: add `--noise -28`.
    - Non-English: add `--language <code>`.
+   - The crop follows the speaker's face. If it picks the wrong face or drifts, add `--no-track` for a centre crop.
 3. Read the transcript in `exports/` and report the before/after length and any likely mis-heard words.
    To fix a word, correct it in `exports/short-<time>.words.json` and re-run with
    `--words "exports/short-<time>.words.json"` (same clips, same silence settings, so timings still match).

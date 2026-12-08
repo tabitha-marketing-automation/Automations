@@ -6,7 +6,8 @@ Steps, in order:
   2. Cut the silences (ffmpeg silencedetect).
   3. Transcribe the cut video with Whisper, word by word.
   4. Write bold 1-3 word captions, with keywords in an accent colour.
-  5. Crop to 9:16 (1080x1920), burn the captions in, export to "exports".
+  5. Crop to 9:16 (1080x1920) following your face, burn the captions in,
+     export to "exports".
 
 Usage:
   python3 edit.py                       # uses ./My Edits
@@ -22,6 +23,9 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import facetrack  # noqa: E402
 
 VIDEO_EXT = {".mov", ".mp4", ".m4v", ".mkv", ".webm"}
 
@@ -42,14 +46,19 @@ def duration(path):
 
 
 # ---------- 1. join clips ----------
-def join_clips(clips, out, tmp):
-    """Re-encode each clip to the same format, then concat. Handles phone clips
-    with different sizes/rotations."""
+def join_clips(clips, out, tmp, track=True):
+    """Reframe each clip to 9:16 (following the face if track is on), re-encode
+    to the same format, then concat. Handles phone clips with different sizes/rotations."""
     parts = []
     for i, clip in enumerate(clips):
         part = tmp / f"part{i:03d}.mp4"
+        if track:
+            vf, msg = facetrack.tracked_filter(clip, tmp / f"track{i:03d}.txt", duration(clip))
+        else:
+            vf, msg = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "centre crop"
+        print(f"    {clip.name}: {msg}")
         run(["ffmpeg", "-y", "-v", "error", "-i", str(clip),
-             "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1",
+             "-vf", f"{vf},fps=30,setsar=1",
              "-ar", "48000", "-ac", "2",
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac",
              str(part)])
@@ -202,6 +211,7 @@ def main():
     p.add_argument("--accent", default="5EEAD4", help="keyword colour, hex RRGGBB")
     p.add_argument("--words", help="JSON list of {word,start,end} for the CUT video; skips Whisper")
     p.add_argument("--no-captions", action="store_true")
+    p.add_argument("--no-track", action="store_true", help="centre crop instead of following the face")
     a = p.parse_args()
 
     project = Path(a.project)
@@ -217,8 +227,8 @@ def main():
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         joined, cut = tmp / "joined.mp4", tmp / "cut.mp4"
-        print(f"1/5 Joining {len(clips)} clip(s)")
-        join_clips(clips, joined, tmp)
+        print(f"1/5 Joining {len(clips)} clip(s), reframing to 9:16")
+        join_clips(clips, joined, tmp, track=not a.no_track)
 
         print("2/5 Cutting silences")
         segs, before = find_speech(joined, a.noise, a.min_silence, a.pad)

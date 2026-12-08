@@ -8,11 +8,11 @@ if ! command -v ffmpeg >/dev/null; then
   elif command -v apt-get >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg
   else echo "Install ffmpeg from https://ffmpeg.org/download.html, then run this again."; exit 1; fi
 fi
-python3 -m pip install --user --upgrade faster-whisper yt-dlp
+python3 -m pip install --user --upgrade faster-whisper yt-dlp opencv-python-headless
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "My Edits/raw footage" "My Edits/references" "My Edits/exports"
-cp "$HERE/edit.py" "$HERE/grab-reference.sh" "$HERE/CLAUDE.md" "My Edits/"
+cp "$HERE/edit.py" "$HERE/facetrack.py" "$HERE/grab-reference.sh" "$HERE/CLAUDE.md" "My Edits/"
 echo
 echo "Ready. Check:"
 echo "  ffmpeg  $(ffmpeg -version | head -1 | cut -d' ' -f3)  cuts your timeline"
