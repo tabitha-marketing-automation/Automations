@@ -14,6 +14,7 @@ Each automation lives in its own folder with its own README, so you can copy jus
 | [weekly-lead-report](weekly-lead-report/) | Getting a lead summary by email every Monday without opening a dashboard | Google Sheets, Make |
 | [competitor-ad-research](competitor-ad-research/) | Seeing what competitors advertise and which ads they keep running, using the free Meta, Google and LinkedIn ad libraries | Meta Ad Library, Google Ads Transparency Center, LinkedIn Ad Library |
 | [ad-landing-page-match](ad-landing-page-match/) | Making landing pages match the ad that sent the click, and A/B testing the result | Free scorecard and test plan |
+| [short-form-video-editor](short-form-video-editor/) | Turning raw talking-head clips into a captioned 9:16 short with one prompt: cut silences, add captions, export | ffmpeg, Whisper, yt-dlp, Claude Code |
 
 More automations will be added here, one folder each.
 
